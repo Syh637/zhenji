@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="24.11.1.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>* ------------------------------------------------------------------------------------------------</c>
+<c>* This example program presents the basic operators for image acquisition</c>
+<c>* in a simple application.</c>
+<c>* ------------------------------------------------------------------------------------------------</c>
+<c>* general configuration of HDevelop</c>
+<l>stop()</l>
+<l>set_system ('do_low_error', 'true')</l>
+<c></c>
+<c>* connect to the image acquisition device</c>
+<l>AcqName := 'gen3d'</l>
+<c>* input your device's ip</c>
+<l>Device := '10.10.10.18'</l>
+<l>open_framegrabber (AcqName, 0, 0, 0, 0, 0, 0, 'default', -1, 'default', -1, 'default', 'default', Device, -1, -1, AcqHandle)</l>
+<l>get_framegrabber_param (AcqHandle, 'CameraParam', CameraParam)</l>
+<l>Point3D_ := 1</l>
+<l>PointUV_ := 1</l>
+<l>TriangleIndices_ := 1</l>
+<l>Depthmap_ := 1</l>
+<l>Normals_ := 1</l>
+<l>PointColor_ := 1</l>
+<l>if ( CameraParam[9] != 12 )</l>
+<l>    Texture_ := 1</l>
+<l>    RemapTexture_ := 0</l>
+<l>else</l>
+<l>    Texture_ := 0</l>
+<l>    RemapTexture_ := 1</l>
+<l>endif</l>
+<l>set_framegrabber_param (AcqHandle, 'OutputSetting', [Point3D_,PointUV_,TriangleIndices_,\
+                                                     Depthmap_,Normals_,PointColor_,Texture_,RemapTexture_])</l>
+<c>* synchronous mode</c>
+<l>for Index := 1 to 1 by 1</l>
+<l>    grab_image (Image, AcqHandle)</l>
+<l>endfor</l>
+<c></c>
+<l>* stop()</l>
+<c></c>
+<c>* asynchronous mode</c>
+<l>grab_image_start ( AcqHandle, -1 )</l>
+<l>for Index := 1 to 1 by 1</l>
+<l>    grab_image_async ( Image, AcqHandle, -1 )</l>
+<l>endfor</l>
+<c></c>
+<c>* save image </c>
+<l>if ( CameraParam[9] != 12 )</l>
+<l>    write_image ( Image, 'jpeg', 0, 'test_jpeg')</l>
+<l>    write_image ( Image, 'png', 0, 'test_png')</l>
+<l>    write_image ( Image, 'tiff', 0, 'test_tiff')</l>
+<l>endif</l>
+<c></c>
+<l>close_framegrabber (AcqHandle)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

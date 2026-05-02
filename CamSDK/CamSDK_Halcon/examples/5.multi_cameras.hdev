@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="20.11.1.0">
+<procedure name="main">
+<interface/>
+<body>
+<l>set_system ('do_low_error', 'false')</l>
+<c></c>
+<c>* connect to the image acquisition device</c>
+<l>AcqName := 'gen3d'</l>
+<l>Device1 := '10.10.10.18'</l>
+<l>Device2 := '10.10.1.188'</l>
+<c></c>
+<l>open_framegrabber (AcqName, 0, 0, 0, 0, 0, 0, 'default', -1, 'default', -1, 'default', 'default', Device1, -1, -1, AcqHandle1)</l>
+<l>open_framegrabber (AcqName, 0, 0, 0, 0, 0, 0, 'default', -1, 'default', -1, 'default', 'default', Device2, -1, -1, AcqHandle2)</l>
+<l>stop()</l>
+<c></c>
+<c>* step 2: get camera param</c>
+<l>get_framegrabber_param ( AcqHandle1, 'IR_Exposure', Exposure1 )</l>
+<l>get_framegrabber_param ( AcqHandle2, 'IR_Exposure', Exposure2 )</l>
+<c></c>
+<c>* step 3: grab image</c>
+<l>grab_image (Image1, AcqHandle1)</l>
+<l>grab_image (Image2, AcqHandle2)</l>
+<c></c>
+<l>grab_image_start ( AcqHandle1, -1 )</l>
+<l>grab_image_start ( AcqHandle2, -1 )</l>
+<l>for Index := 1 to 3 by 1</l>
+<l>    grab_image_async ( Image1, AcqHandle1, -1 )</l>
+<l>    grab_image_async ( Image2, AcqHandle2, -1 )</l>
+<l>endfor</l>
+<l>stop()</l>
+<c></c>
+<l>close_framegrabber (AcqHandle1)</l>
+<l>close_framegrabber (AcqHandle2)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

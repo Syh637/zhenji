@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="24.11.1.0">
+<procedure name="main">
+<interface/>
+<body>
+<c>* </c>
+<c>* Example for the usage of the 3D point cloud, IR image, depth image acquisition interface</c>
+<c>* This is the synchronization mode with grab_data interface.</c>
+<c>* </c>
+<l>stop()</l>
+<l>set_system ('do_low_error', 'true')</l>
+<l>AcqName := 'gen3d'</l>
+<c>* </c>
+<l>device := '10.10.10.18'</l>
+<l>open_framegrabber (AcqName, 0, 0, 0, 0, 0, 0, 'default', -1, 'default', -1, 'false', 'default', device, -1, -1, AcqHandle)</l>
+<l>get_framegrabber_param (AcqHandle, 'CameraParam', CameraParam)</l>
+<l>rgbStatus := CameraParam[9]</l>
+<c></c>
+<l>Point3D_ := 1</l>
+<l>PointUV_ := 1</l>
+<l>TriangleIndices_ := 1</l>
+<l>Depthmap_ := 1</l>
+<l>Normals_ := 1</l>
+<l>PointColor_ := 1</l>
+<l>Texture_ := 1</l>
+<l>RemapTexture_ := 1</l>
+<l>if (rgbStatus != 0 )</l>
+<l>    Texture_ := 0</l>
+<l>endif</l>
+<l>set_framegrabber_param (AcqHandle, 'OutputSetting', [Point3D_,PointUV_,TriangleIndices_,\
+                                                     Depthmap_,Normals_,PointColor_,Texture_,RemapTexture_])</l>
+<c></c>
+<l>*set_framegrabber_param (AcqHandle, 'MonoTextureType', 2)</l>
+<l>*set_framegrabber_param (AcqHandle, 'MonoTextureExposure', 30)</l>
+<c>* synchronous mode</c>
+<l>grab_data (ImageData, Region, Contours, AcqHandle, Data)</l>
+<c></c>
+<l>* stop()</l>
+<c></c>
+<c>* asynchronous mode</c>
+<l>grab_image_start ( AcqHandle, -1 )</l>
+<l>grab_data_async (ImageData, Region, Contours, AcqHandle, -1, Data)</l>
+<c></c>
+<l>count_obj (ImageData, NumImageData)</l>
+<l>select_obj (ImageData, PointCloud, 1)</l>
+<l>decompose3(PointCloud, ImageX, ImageY, ImageZ)</l>
+<l>select_obj (ImageData, UV, 2)</l>
+<l>select_obj (ImageData, Trias, 3)</l>
+<l>select_obj (ImageData, Depth, 4)</l>
+<l>select_obj (ImageData, Normals, 5)</l>
+<l>select_obj (ImageData, PointColor, 6)</l>
+<l>if (rgbStatus == 0 )</l>
+<l>    select_obj (ImageData, Texture, 7)</l>
+<l>endif</l>
+<l>select_obj (ImageData, RemapTexture, 8)</l>
+<l>count_channels (RemapTexture, Channels)</l>
+<l>reconstructionType := CameraParam[8]</l>
+<l>if (reconstructionType == 0 )</l>
+<l>    access_channel(RemapTexture, LeftLightImage, 1)</l>
+<l>    access_channel(RemapTexture, LeftDarkImage, 2)</l>
+<l>    if (Channels &gt;= 4)</l>
+<l>        access_channel(RemapTexture, RightLighImage, 3)</l>
+<l>        access_channel(RemapTexture, RightDarkImage, 4)</l>
+<l>    endif</l>
+<l>else</l>
+<l>    access_channel(RemapTexture, LeftLightImage, 1)</l>
+<l>    access_channel(RemapTexture, LeftDarkImage, 2)</l>
+<l>endif</l>
+<c></c>
+<l>point3DSize := Data[0]</l>
+<l>pointUVSize := Data[1] </l>
+<l>triangleIndicesSize := Data[2]</l>
+<l>depthmapSize := Data[3]</l>
+<l>normalsSize := Data[4]</l>
+<l>pointColorSize := Data[5]</l>
+<l>textureSize := Data[6]</l>
+<l>remapTextureSize := Data[7]</l>
+<c></c>
+<c>* Transform 3D points from images to a 3D object model and save in '.om3' format</c>
+<l>xyz_to_object_model_3d (ImageX, ImageY, ImageZ, ObjectModel3D)</l>
+<c></c>
+<c>* save 3D object. Availabe types: 'dxf', 'obj', 'off', 'om3', 'ply', 'ply_binary', 'stl', 'stl_ascii', 'stl_binary'</c>
+<l>write_object_model_3d (ObjectModel3D, 'om3', 'test_3d_data_om3', [], [])</l>
+<l>write_object_model_3d (ObjectModel3D, 'ply', 'test_3d_data_ply', [], [])</l>
+<l>write_object_model_3d (ObjectModel3D, 'stl', 'test_3d_data_stl', [], [])</l>
+<c></c>
+<l>close_framegrabber (AcqHandle)</l>
+</body>
+<docu id="main">
+<parameters/>
+</docu>
+</procedure>
+</hdevelop>

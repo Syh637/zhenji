@@ -1,0 +1,8 @@
+<OutPutSettings>
+	<SelectCamera>
+		<SelectCameraEnable>true</SelectCameraEnable>
+		<OpenAnyCamera>true</OpenAnyCamera>
+		<WantedIP>10.10.1.18</WantedIP>
+	</SelectCamera>
+	<SaveImages>false</SaveImages>
+</OutPutSettings>

@@ -1,0 +1,137 @@
+打开终端，激活环境（d2l,vilg）里面有jupyter
+conda activate d2l/vilg
+退出
+conda deactivate
+打开海龟模拟器
+ros2 run turtlesim turtlesim_node
+用于列出当前 ROS 2 系统中所有活跃的服务名称
+ros2 service list
+
+编译工作空间的代码 和 加载编译后的环境变量
+colcon build
+source ./install/setup.bash
+
+打开jupyter
+jupyter notebook
+
+
+复现vlg
+conda activate vilg   或   source /opt/data/private/miniconda3/bin/activate vilg
+cd ~/Vision-Language-Grasping
+export PYTHONPATH=$PYTHONPATH:$(pwd)
+PYTHONPATH=/home/ubuntu/Desktop/zhenji:/home/ubuntu/Desktop/zhenji/Vision-Language-Grasping \
+python scripts/test.py --load_model --model_path pretrained_model/trained_model.pth
+
+毕设
+创建数据集
+python creator.py
+生成测试集
+output里分出几个到output/test
+创建yolo数据集
+python scripts/create_yolov8_dataset.py
+训练模型
+python scripts/train_yolov8.py
+
+
+创建yolo测试集
+python create_yolov8_dataset_test.py
+使用测试集评估模型性能
+python scripts/infer_yolov8.py --model runs/detect/runs/detect/train/weights/best.pt --source data/yolov8_industrial_parts/images/test
+创建堆叠，采集采集，json
+
+
+
+
+\\100.111.227.65   ubuntu
+\\100.98.84.92     win
+
+拍照点
+TCP 位姿 [x,y,z,rx,ry,rz] (m, rad)
+[0.445687, 0.080006, 0.671245, -1.756121, 2.590865, 0.007840]
+关节角 (rad)
+[2.922901, -2.029841, 1.929136, -1.474284, -1.552700, 0.159016]
+关节角 (deg)
+[167.470, -116.301, 110.531, -84.470, -88.963, 9.111]
+
+放置点
+TCP Pose [x, y, z, rx, ry, rz] (m, rad):
+[0.667770, -0.529765, 0.386473, 1.581953, -2.608581, -0.057825]
+Joint Angles (rad):
+[2.277133, -1.223687, 1.672625, -1.967505, -1.647106, -0.380400]
+Joint Angles (deg):
+[130.470, -70.112, 95.834, -112.730, -94.372, -21.795]
+
+python read_current_robot_pose.py  读取当前位姿
+
+/home/ubuntu/Desktop/zhenji/grasp_pose_server.py  接收图像输出抓取位姿
+\\100.111.227.65\share\run_grasp_cycle.py 直接运行到抓取位姿
+
+python move_to_photo_point.py --robot-ip 192.168.1.103运行到拍照点位
+
+& "\\100.111.227.65\share\run_capture_windows.bat"仅拍照
+
+python /home/ubuntu/Desktop/zhenji/run_pose_once.py \
+  --photo-dir /home/ubuntu/Desktop/zhenji/photo/20260424_004242单独根据图片计算抓取位姿
+
+python run_grasp_cycle.py --robot-ip 192.168.1.103 --skip-photo-movej --test-grasp-only --pose-m-urx-rotvec-final "[0.378143489360809, -0.087229706346989, 0.1838, 0.980335287398194, 2.083875858659700, -0.183370028755310]"      windows下的根据抓取位姿移动（偏移了夹爪长度）
+
+python run_pose_once.py --photo-dir /home/ubuntu/Desktop/zhenji/photo/20260424_182925 --undistort 0  单独根据图片计算抓取位姿
+
+
+
+python run_grasp_cycle.py --robot-ip 192.168.1.103 --skip-photo-movej --test-grasp-only --disable-auto-wrist3-flip --pose-m-urx-rotvec-final "[0.500592186256114, 0.068710710002172, 0.202584138717107, -1.619074842966687, 1.938589863309799, -0.523948277027895]"
+
+
+
+拍照点
+TCP 位姿 [x,y,z,rx,ry,rz] (m, rad)
+[0.445687, 0.080006, 0.671245, -1.756121, 2.590865, 0.007840]
+关节角 (rad)
+[2.922901, -2.029841, 1.929136, -1.474284, -1.552700, 0.159016]
+关节角 (deg)
+[167.470, -116.301, 110.531, -84.470, -88.963, 9.111]
+
+
+暂停，按enter继续
+
+抓取点
+TCP Pose [x, y, z, rx, ry, rz] (m, rad):
+[0.508695, 0.108336, 0.225375, 1.576706, -2.640986, -0.060270]
+Joint Angles (rad):
+[3.013111, -1.539662, 2.425656, -2.381210, -1.574738, 0.369396]
+Joint Angles (deg):
+[172.639, -88.216, 138.980, -136.433, -90.226, 21.165]
+
+暂停，按enter继续
+抬升点
+TCP Pose [x, y, z, rx, ry, rz] (m, rad):
+[0.582936, 0.107309, 0.521480, 2.795182, -1.002739, -0.044548]
+Joint Angles (rad):
+[3.058449, -1.722697, 1.972100, -1.746231, -1.722210, -0.959402]
+Joint Angles (deg):
+[175.236, -98.703, 112.993, -100.052, -98.675, -54.970]
+
+放置点
+TCP Pose [x, y, z, rx, ry, rz] (m, rad):
+[0.508686, 0.108325, 0.534660, 1.576654, -2.640987, -0.060312]
+Joint Angles (rad):
+[3.013606, -1.871773, 2.057950, -1.681375, -1.573823, 0.366118]
+Joint Angles (deg):
+[172.667, -107.245, 117.912, -96.336, -90.173, 20.977]
+
+暂停，按enter继续
+回到拍照点
+
+拍照点
+TCP 位姿 [x,y,z,rx,ry,rz] (m, rad)
+[0.445687, 0.080006, 0.671245, -1.756121, 2.590865, 0.007840]
+关节角 (rad)
+[2.922901, -2.029841, 1.929136, -1.474284, -1.552700, 0.159016]
+关节角 (deg)
+[167.470, -116.301, 110.531, -84.470, -88.963, 9.111]
+
+速度vel 0.4
+
+python run_fixed_points_sequence.py
+
+
